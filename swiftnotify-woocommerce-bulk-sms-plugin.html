@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftNotify — WooCommerce Bulk SMS Plugin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Baloo+Da+2:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17231d;
+    --paper:#FBF7EE;
+    --green:#0B4433;
+    --green-2:#0E5A44;
+    --gold:#D4A017;
+    --brick:#B5432A;
+    --line: rgba(23,35,29,0.14);
+    --card:#ffffff;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .display{font-family:'Baloo Da 2', 'Tiro Bangla', sans-serif;}
+
+  /* ---------- topbar / rickshaw-art rule ---------- */
+  .rickshaw-rule{
+    height:10px;
+    width:100%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--gold) 0 18px,
+      var(--brick) 18px 36px,
+      var(--green) 36px 54px
+    );
+    opacity:0.9;
+  }
+  header{
+    padding: 28px 6vw 20px;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand .mark{
+    width:44px;height:44px;border-radius:10px;
+    background: var(--green);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--gold); font-family:'Baloo Da 2';font-weight:700;font-size:20px;
+  }
+  .brand h1{font-family:'Baloo Da 2';font-size:22px;margin:0;color:var(--green);}
+  .brand span{font-size:12px;color:#5c6b60; display:block; margin-top:2px;}
+
+  nav.tabs{display:flex; gap:6px; background:#eee7d6; padding:5px; border-radius:999px;}
+  nav.tabs button{
+    border:none; background:transparent; padding:10px 20px; border-radius:999px;
+    font-weight:600; font-size:14px; cursor:pointer; color:var(--ink); opacity:0.65;
+    transition: all .2s ease;
+  }
+  nav.tabs button.active{ background:var(--green); color:#fff; opacity:1; }
+
+  main{padding: 36px 6vw 80px;}
+  section{display:none;}
+  section.active{display:block; animation: fadein .35s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)}}
+
+  /* ---------- HERO (shop) ---------- */
+  .hero{
+    display:grid; grid-template-columns: 1.1fr 0.9fr; gap:40px;
+    align-items:center; padding: 20px 0 48px;
+  }
+  .hero h2{
+    font-family:'Baloo Da 2'; font-size: clamp(30px,4vw,46px); line-height:1.15;
+    color:var(--green); margin:0 0 14px;
+  }
+  .hero p{color:#425048; font-size:16px; max-width:46ch;}
+  .hero .cta{display:flex; gap:12px; margin-top:22px; flex-wrap:wrap;}
+  .btn{
+    border:none; padding:13px 22px; border-radius:10px; font-weight:600; cursor:pointer;
+    font-size:14.5px; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--brick); color:#fff; box-shadow:0 6px 0 #7c2c1c;}
+  .btn-ghost{background:transparent; border:1.5px solid var(--green); color:var(--green);}
+  .hero-art{
+    aspect-ratio:1/1; border-radius:20px;
+    background: conic-gradient(from 210deg, var(--green), var(--green-2), var(--gold), var(--brick), var(--green));
+    position:relative; overflow:hidden;
+  }
+  .hero-art::after{
+    content:"SwiftNotify"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo Da 2'; font-weight:700; font-size:26px; color:#fff; text-align:center; padding:0 20px;
+    text-shadow:0 3px 12px rgba(0,0,0,.35);
+  }
+
+  .section-label{
+    font-family:'JetBrains Mono'; font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--brick); margin-bottom:8px; display:flex; align-items:center; gap:8px;
+  }
+  .section-label::before{content:""; width:22px; height:2px; background:var(--brick);}
+
+  .grid{display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:20px; margin-top:18px;}
+  .product{
+    background:var(--card); border-radius: var(--radius); border:1px solid var(--line);
+    padding:16px; display:flex; flex-direction:column; gap:10px;
+  }
+  .product .thumb{
+    height:130px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; font-size:34px;
+  }
+  .product h4{margin:0; font-size:15px;}
+  .product .price{font-family:'JetBrains Mono'; color:var(--green); font-weight:600;}
+  .product .btn{width:100%; padding:9px; font-size:13px;}
+
+  .cart-bar{
+    position:sticky; bottom:16px; margin-top:34px;
+    background:var(--ink); color:#fff; border-radius:14px; padding:14px 20px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .cart-bar .count{font-family:'JetBrains Mono'; color:var(--gold);}
+
+  /* ---------- ADMIN / BULK SMS ---------- */
+  .admin-grid{display:grid; grid-template-columns: 1.05fr 0.95fr; gap:26px; align-items:start;}
+  @media (max-width: 900px){ .admin-grid, .hero{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px;
+  }
+  .card h3{font-family:'Baloo Da 2'; color:var(--green); margin:0 0 4px; font-size:19px;}
+  .card .sub{color:#5c6b60; font-size:13.5px; margin-bottom:16px;}
+
+  .cust-row{
+    display:flex; align-items:center; gap:12px; padding:10px 6px; border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  .cust-row:last-child{border-bottom:none;}
+  .cust-row input[type=checkbox]{width:17px;height:17px; accent-color:var(--green);}
+  .tag{
+    font-size:11px; padding:3px 9px; border-radius:999px; font-family:'JetBrains Mono';
+  }
+  .tag.paid{background:#e3f3ea; color:#0e6b3b;}
+  .tag.pending{background:#fbeee0; color:#a15b0c;}
+  .filter-row{display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;}
+  .chip{
+    font-size:12.5px; padding:6px 13px; border-radius:999px; border:1px solid var(--line);
+    background:#f4efe1; cursor:pointer; user-select:none;
+  }
+  .chip.active{background:var(--green); color:#fff; border-color:var(--green);}
+
+  textarea{
+    width:100%; min-height:110px; border-radius:10px; border:1px solid var(--line);
+    padding:12px; font-family:'Inter'; font-size:14px; resize:vertical;
+  }
+  .meta-row{display:flex; justify-content:space-between; font-size:12.5px; color:#5c6b60; margin-top:6px; font-family:'JetBrains Mono';}
+  .send-btn{width:100%; margin-top:16px; padding:14px; font-size:15px;}
+  .send-btn:disabled{opacity:.5; cursor:not-allowed; transform:none;}
+
+  .toast{
+    position:fixed; right:20px; bottom:20px; background:var(--green); color:#fff;
+    padding:14px 20px; border-radius:10px; font-size:14px; box-shadow:0 10px 30px rgba(0,0,0,.2);
+    transform:translateY(120%); opacity:0; transition:all .35s ease; z-index:50; max-width:320px;
+  }
+  .toast.show{transform:translateY(0); opacity:1;}
+
+  .code-block{
+    background:#0f1a15; color:#d7e8dd; border-radius:12px; padding:18px;
+    font-family:'JetBrains Mono'; font-size:12.5px; overflow-x:auto; line-height:1.7;
+  }
+  .code-block .cm{color:#7fae8f;}
+  .code-block .st{color:#e4c078;}
+
+  .steps{margin:0; padding-left:20px; color:#3a463e; font-size:14px;}
+  .steps li{margin-bottom:10px;}
+  footer{padding:24px 6vw; text-align:center; color:#6f7d72; font-size:13px;}
+
+  .gw-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-top:14px;}
+  .field label{display:block; font-size:12.5px; color:#5c6b60; margin-bottom:5px; font-family:'JetBrains Mono';}
+  .field input, .field select{
+    width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--line);
+    font-family:'Inter'; font-size:13.5px; background:#fbfaf5;
+  }
+  .gw-note{margin-top:12px; font-size:13px; color:var(--green); background:#eaf4ee; border-radius:8px; padding:10px 12px; display:none;}
+  .gw-note.show{display:block;}
+  .progress-track{height:9px; border-radius:99px; background:#eee7d6; overflow:hidden;}
+  .progress-fill{height:100%; width:0%; background:var(--gold); transition:width .25s ease;}
+
+  .merge-tags{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:9px;}
+  .merge-label{font-size:12px; color:#5c6b60; font-family:'JetBrains Mono'; margin-right:2px;}
+  .tagchip{
+    font-family:'JetBrains Mono'; font-size:11.5px; padding:5px 10px; border-radius:7px;
+    background:#eaf4ee; color:var(--green-2); border:1px solid #cfe6d8; cursor:pointer;
+  }
+  .tagchip:hover{background:var(--green-2); color:#fff;}
+
+  .wp-status{display:flex; align-items:center; gap:8px; font-size:13.5px; margin-top:4px;}
+  .dot{width:9px;height:9px;border-radius:50%; background:#cfc6ab; display:inline-block;}
+  .dot.on{background:#1f9d5c; box-shadow:0 0 0 4px rgba(31,157,92,.15);}
+  .hooklist{list-style:none; padding:0; margin:12px 0 0; display:grid; gap:7px;}
+  .hooklist li{
+    font-family:'JetBrains Mono'; font-size:12px; background:#f6f2e4; border-radius:7px;
+    padding:8px 10px; color:#3a463e; display:flex; justify-content:space-between; gap:10px;
+  }
+  .hooklist li b{color:var(--green);}
+</style>
+</head>
+<body>
+
+<div class="rickshaw-rule"></div>
+
+<header>
+  <div class="brand">
+    <div class="mark">SN</div>
+    <div>
+      <h1>SwiftNotify</h1>
+      <span>WooCommerce Bulk SMS Plugin · Live Demo</span>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="active" data-tab="shop">দোকান (Shop)</button>
+    <button data-tab="admin">অ্যাডমিন · Bulk SMS</button>
+    <button data-tab="setup">Real Setup Guide</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============ SHOP TAB ============ -->
+  <section id="shop" class="active">
+    <div class="hero">
+      <div>
+        <div class="section-label">Frontend demo</div>
+        <h2>একটি সাজানো দোকান,<br>প্রতিটি অর্ডারে খবর যায় SMS-এ।</h2>
+        <p>এটি WooCommerce স্টাইলের একটি প্রোটোটাইপ — প্রোডাক্ট দেখুন, কার্টে যোগ করুন, তারপর <strong>অ্যাডমিন ট্যাব</strong>-এ গিয়ে দেখুন কীভাবে গ্রাহকদের বাল্ক SMS পাঠানো যায়।</p>
+        <div class="cta">
+          <button class="btn btn-primary" onclick="switchTab('admin')">Bulk SMS প্যানেল দেখুন</button>
+          <button class="btn btn-ghost" onclick="switchTab('setup')">Real Integration Guide</button>
+        </div>
+      </div>
+      <div class="hero-art"></div>
+    </div>
+
+    <div class="section-label">প্রোডাক্টস</div>
+    <div class="grid" id="productGrid"></div>
+
+    <div class="cart-bar">
+      <div>🛒 কার্টে আছে: <span class="count" id="cartCount">0</span> আইটেম</div>
+      <button class="btn btn-primary" onclick="checkout()">চেকআউট করুন (Order Confirm SMS)</button>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN TAB ============ -->
+  <section id="admin">
+    <div class="section-label">Admin dashboard</div>
+    <h2 class="display" style="color:var(--green); margin-top:0;">Bulk SMS পাঠান</h2>
+    <p style="color:#5c6b60; max-width:60ch; margin-top:-6px;">গ্রাহক বাছাই করুন, মেসেজ লিখুন — ক্যারেক্টার কাউন্ট ও কতগুলো SMS credit লাগবে তা সাথে সাথে দেখাবে (বাংলাদেশি বাল্ক SMS গেটওয়ের মতোই হিসাব)।</p>
+
+    <!-- Gateway config -->
+    <div class="card" style="margin-top:20px;">
+      <h3>🇧🇩 SMS গেটওয়ে সেটিংস</h3>
+      <div class="sub">আপনার বাংলাদেশী SMS গেটওয়ে বেছে নিন এবং API credential বসান — নিচের কোড ব্লক ও রিকোয়েস্ট প্রিভিউ সাথে সাথে সেই গেটওয়ের নিয়ম অনুযায়ী বদলে যাবে</div>
+      <div class="gw-grid">
+        <div class="field">
+          <label>গেটওয়ে</label>
+          <select id="gwSelect" onchange="onGatewayChange()">
+            <option value="bulksmsbd">BulkSMSBD.com</option>
+            <option value="alpha">Alpha SMS (sms.net.bd)</option>
+            <option value="ssl">SSL Wireless (SMS Plus)</option>
+            <option value="twilio">Twilio (International)</option>
+          </select>
+        </div>
+        <div class="field"><label id="lbl1">API Key</label><input type="text" id="gwField1" placeholder="আপনার API Key"></div>
+        <div class="field"><label id="lbl2">Sender ID</label><input type="text" id="gwField2" placeholder="Approved Sender ID"></div>
+        <div class="field" id="field3Wrap"><label id="lbl3">SID / Extra</label><input type="text" id="gwField3" placeholder="প্রযোজ্য হলে"></div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="checkBalance()">💰 Balance চেক করুন</button>
+        <button class="btn btn-ghost" onclick="checkReport()">📋 শেষ ব্যাচের Delivery Report</button>
+      </div>
+      <div class="gw-note" id="gwNote"></div>
+    </div>
+
+    <!-- WP Plugin connection -->
+    <div class="card" style="margin-top:20px;">
+      <h3>🔌 WordPress Plugin সংযোগ</h3>
+      <div class="sub">SwiftNotify কে আপনার WooCommerce সাইটে প্লাগইন হিসেবে বসিয়ে অটো-কানেক্ট করুন</div>
+      <div class="gw-grid">
+        <div class="field" style="grid-column:1/-1;">
+          <label>আপনার WooCommerce সাইট URL</label>
+          <input type="text" id="wpSiteUrl" placeholder="https://yourstore.com">
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:10px;" onclick="connectPlugin()">প্লাগইন কানেক্ট করুন</button>
+      <div class="wp-status" style="margin-top:12px;">
+        <span class="dot" id="wpDot"></span>
+        <span id="wpStatusText">Not connected — প্লাগইন এখনো ইনস্টল/অ্যাক্টিভেট হয়নি</span>
+      </div>
+      <ul class="hooklist" id="hookList" style="display:none;">
+        <li><span><b>woocommerce_order_status_changed</b> → SMS on status update</span><span>active</span></li>
+        <li><span><b>woocommerce_new_order</b> → Order confirmation SMS</span><span>active</span></li>
+        <li><span><b>woocommerce_order_status_completed</b> → Delivery SMS</span><span>active</span></li>
+        <li><span><b>Webhook secret</b> → <span class="mono" id="webhookSecret">—</span></span><span>generated</span></li>
+      </ul>
+    </div>
+
+    <div class="admin-grid" style="margin-top:20px;">
+      <div class="card">
+        <h3>গ্রাহক তালিকা (WooCommerce Customers)</h3>
+        <div class="sub">Order history অনুযায়ী ফিল্টার করুন</div>
+        <div class="filter-row">
+          <div class="chip active" data-filter="all">সবাই</div>
+          <div class="chip" data-filter="paid">Paid Orders</div>
+          <div class="chip" data-filter="pending">Pending</div>
+        </div>
+        <div id="custList"></div>
+      </div>
+
+      <div class="card">
+        <h3>মেসেজ কম্পোজার</h3>
+        <div class="sub">নির্বাচিত: <strong id="selCount">0</strong> জন গ্রাহক</div>
+
+        <div class="gw-grid" style="margin-bottom:10px;">
+          <div class="field" style="grid-column:1/-1;">
+            <label>⚡ Quick Message (টেমপ্লেট থেকে লোড করুন)</label>
+            <select id="quickTemplate" onchange="loadTemplate()">
+              <option value="">— একটা টেমপ্লেট বাছুন —</option>
+              <option value="order_confirm">✅ Order Confirmation</option>
+              <option value="payment_reminder">💳 Payment Reminder</option>
+              <option value="shipping_update">🚚 Shipping / Delivery Update</option>
+              <option value="promo_offer">🎉 Promotional Offer</option>
+              <option value="back_in_stock">📦 Back in Stock</option>
+              <option value="abandoned_cart">🛒 Abandoned Cart</option>
+            </select>
+          </div>
+        </div>
+
+        <textarea id="smsText" placeholder="আপনার অফার বা আপডেট এখানে লিখুন…">প্রিয় গ্রাহক, SwiftNotify-এ চলছে ঈদ অফার! আজই অর্ডার করুন এবং ২০% ছাড় পান।</textarea>
+
+        <div class="merge-tags">
+          <span class="merge-label">Dynamic ফিল্ড বসান:</span>
+          <button type="button" class="tagchip" onclick="insertTag('{{customer_name}}')">{{customer_name}}</button>
+          <button type="button" class="tagchip" onclick="insertTag('{{order_id}}')">{{order_id}}</button>
+          <button type="button" class="tagchip" onclick="insertTag('{{amount}}')">{{amount}}</button>
+          <button type="button" class="tagchip" onclick="insertTag('{{tracking_no}}')">{{tracking_no}}</button>
+          <button type="button" class="tagchip" onclick="insertTag('{{shop_name}}')">{{shop_name}}</button>
+          <button type="button" class="tagchip" onclick="insertTag('{{coupon_code}}')">{{coupon_code}}</button>
+        </div>
+
+        <div class="meta-row">
+          <span id="charCount">0 characters</span>
+          <span id="smsCount">0 SMS part(s)</span>
+        </div>
+
+        <div class="gw-grid" style="margin-top:14px;">
+          <div class="field">
+            <label>ব্যাচ সাইজ (একসাথে কতজন)</label>
+            <input type="number" id="batchSize" value="50" min="1">
+          </div>
+          <div class="field">
+            <label>শিডিউল (ঐচ্ছিক)</label>
+            <input type="datetime-local" id="scheduleAt">
+          </div>
+        </div>
+
+        <button class="btn btn-primary send-btn" id="sendBtn" onclick="sendBulkSms()">📤 বাল্ক SMS পাঠান</button>
+        <div id="progressWrap" style="display:none; margin-top:12px;">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="meta-row"><span id="progressText">পাঠানো হচ্ছে…</span><span id="progressPct">0%</span></div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <div class="section-label" style="margin-bottom:10px;">এই বাটন আসলে যা কল করবে (লাইভ প্রিভিউ)</div>
+          <div class="code-block" id="reqPreview"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SETUP GUIDE TAB ============ -->
+  <section id="setup">
+    <div class="section-label">এই ডেমো থেকে আসল সাইটে যেতে</div>
+    <h2 class="display" style="color:var(--green); margin-top:0;">WooCommerce + Bulk SMS — Real Integration</h2>
+    <p style="max-width:65ch; color:#425048;">এই HTML পেজটি একটি চলমান ডিজাইন প্রোটোটাইপ (frontend demo) — সরাসরি এটি WooCommerce নয়, কারণ আসল WooCommerce চালাতে WordPress + PHP + MySQL হোস্টিং লাগে, যা এই চ্যাট এনভায়রনমেন্টে চালানো সম্ভব না। নিচে ধাপে ধাপে দেখানো হলো কীভাবে এই একই ডিজাইন/ফিচার আসল সাইটে বসাবেন:</p>
+
+    <div class="admin-grid">
+      <div class="card">
+        <h3>Setup Steps</h3>
+        <ol class="steps">
+          <li><strong>WordPress + WooCommerce ইনস্টল করুন</strong> — যেকোনো হোস্টিং (Hostinger, cPanel, বা WP-এর নিজস্ব হোস্টিং) এ এক-ক্লিকে WooCommerce প্লাগইন চালু করুন।</li>
+          <li><strong>WooCommerce REST API কী জেনারেট করুন</strong> — WooCommerce → Settings → Advanced → REST API থেকে Consumer Key/Secret নিন। এটা দিয়ে অর্ডার ও কাস্টমার ডেটা আনবেন।</li>
+          <li><strong>একটি SMS Gateway বেছে নিন</strong> — বাংলাদেশের জন্য জনপ্রিয়: <strong>SSL Wireless</strong>, <strong>Alpha SMS</strong>, <strong>BulkSMSBD</strong>, <strong>Mimsms</strong>; আন্তর্জাতিক: <strong>Twilio</strong>।</li>
+          <li><strong>Order Webhook সেট করুন</strong> — WooCommerce → Settings → Advanced → Webhooks এ "Order created / status changed" ইভেন্টে আপনার সার্ভার URL যোগ করুন, যা SMS পাঠাবে।</li>
+          <li><strong>Bulk Marketing SMS-এর জন্য</strong> — <code class="mono">/wp-json/wc/v3/customers</code> এন্ডপয়েন্ট থেকে গ্রাহক লিস্ট টেনে এনে, একটি ছোট Node.js/PHP স্ক্রিপ্ট দিয়ে লুপ করে SMS গেটওয়ে API-তে পাঠান (উপরের কোড ব্লকের মতো)।</li>
+          <li><strong>Consent ও Rate-limit মাথায় রাখুন</strong> — শুধু opt-in করা গ্রাহকদের marketing SMS পাঠান, এবং গেটওয়ের রেট-লিমিট মেনে ব্যাচ আকারে (যেমন ১০০ জন করে) পাঠান।</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>কোন প্লাগইন ব্যবহার করবেন</h3>
+        <div class="sub">Code লেখা এড়াতে চাইলে এই অপশনগুলো দেখতে পারেন</div>
+        <ul class="steps" style="padding-left:18px;">
+          <li><strong>WP SMS</strong> plugin — WooCommerce order status অনুযায়ী auto SMS পাঠায়, এবং customer list-এ bulk SMS পাঠানোর UI দেয়।</li>
+          <li><strong>YITH / Twilio SMS Notification</strong> — Order confirmation ও shipping update SMS-এর জন্য জনপ্রিয়।</li>
+          <li>নিজস্ব কাস্টম প্যানেল চাইলে (এই ডেমোর মতো দেখতে) — একটি ছোট <strong>custom admin page</strong> বানানো যায় WordPress plugin হিসেবে, যা এই HTML প্যানেলের ডিজাইন ব্যবহার করে কিন্তু ব্যাকএন্ডে WooCommerce REST API + SMS gateway API কল করে।</li>
+        </ul>
+        <div class="sub" style="margin-top:14px;">চাইলে আমি এই ডেমোর ডিজাইন অনুসরণ করে একটি আসল WordPress plugin (PHP) হিসেবে কোড লিখেও দিতে পারি — শুধু বলুন কোন SMS gateway ব্যবহার করবেন।</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:22px;">
+      <h3>বাংলাদেশি SMS গেটওয়ে তুলনা (real endpoint অনুযায়ী)</h3>
+      <div class="sub">অ্যাডমিন ট্যাবের "SMS গেটওয়ে সেটিংস" থেকে যেকোনোটা বেছে নিলে রিকোয়েস্ট প্রিভিউ বদলে যাবে</div>
+      <div class="admin-grid">
+        <div>
+          <div class="code-block">
+<span class="cm">// BulkSMSBD.com</span>
+GET http://bulksmsbd.net/api/smsapi
+    ?api_key=...&senderid=...&number=...&message=...
+
+<span class="cm">// bulk (many numbers)</span>
+GET http://bulksmsbd.net/api/smsapimany
+    ?api_key=...&senderid=...&messages=[...]</div>
+        </div>
+        <div>
+          <div class="code-block">
+<span class="cm">// Alpha SMS (sms.net.bd)</span>
+POST https://api.sms.net.bd/sendsms
+  api_key, msg, to (comma-separated)
+  sender_id, schedule, content_id (bulk)
+
+<span class="cm">// balance</span>
+GET https://api.sms.net.bd/user/balance/?api_key=...</div>
+        </div>
+      </div>
+      <p style="font-size:13.5px; color:#425048; margin-top:14px;">তিনটি গেটওয়েরই কমন প্যাটার্ন: <strong>api_key</strong> দিয়ে অথেনটিকেশন, <strong>sender_id</strong> approve করানো লাগে, এবং একসাথে অনেক নম্বর পাঠাতে হলে নম্বরগুলো comma-separated বা JSON array আকারে পাঠাতে হয়। SSL Wireless বাংলা কনটেন্টের জন্য আলাদা Unicode SID চায় — এটা মাথায় রাখা জরুরি, নাহলে বাংলা মেসেজ গার্বেজ ক্যারেক্টার হয়ে যেতে পারে।</p>
+      <p style="font-size:13.5px; color:#a15b0c; background:#fbeee0; padding:10px 12px; border-radius:8px; margin-top:10px;">⚠️ ব্রাউজার থেকে সরাসরি এই API-গুলো কল করলে সাধারণত <strong>CORS</strong>-এ আটকাবে এবং API key ব্রাউজারে এক্সপোজ হয়ে যাবে। তাই বাস্তব সাইটে এই কলগুলো সবসময় আপনার সার্ভার/WordPress ব্যাকএন্ড থেকে করতে হবে (frontend শুধু backend-কে বলবে "পাঠাও", backend তখন গেটওয়েকে কল করবে)।</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>SwiftNotify demo — frontend prototype for a WooCommerce + Bulk SMS workflow.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---------- tabs ----------
+  function switchTab(id){
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelector(`nav.tabs button[data-tab="${id}"]`).classList.add('active');
+  }
+  document.querySelectorAll('nav.tabs button').forEach(btn=>{
+    btn.addEventListener('click', ()=>switchTab(btn.dataset.tab));
+  });
+
+  // ---------- shop / products ----------
+  const products = [
+    {name:"পাঞ্জাবি — ঈদ স্পেশাল", price:1450, icon:"👘", bg:"#e8f2ec"},
+    {name:"ব্লুটুথ ইয়ারবাডস", price:990, icon:"🎧", bg:"#fdeee0"},
+    {name:"চায়ের কাপ সেট", price:650, icon:"☕", bg:"#f3ecdc"},
+    {name:"হাতে বোনা শাড়ি", price:2200, icon:"🥻", bg:"#f0e3e8"},
+    {name:"স্মার্ট ওয়াচ", price:1890, icon:"⌚", bg:"#e5edf4"},
+    {name:"নকশি কাঁথা", price:1350, icon:"🧵", bg:"#eef2df"},
+  ];
+  let cart = 0;
+  const grid = document.getElementById('productGrid');
+  products.forEach((p,i)=>{
+    const el = document.createElement('div');
+    el.className='product';
+    el.innerHTML = `
+      <div class="thumb" style="background:${p.bg}">${p.icon}</div>
+      <h4>${p.name}</h4>
+      <div class="price">৳ ${p.price}</div>
+      <button class="btn btn-ghost" onclick="addCart(${i})">কার্টে যোগ করুন</button>`;
+    grid.appendChild(el);
+  });
+  function addCart(i){
+    cart++;
+    document.getElementById('cartCount').textContent = cart;
+    showToast(`"${products[i].name}" কার্টে যোগ হয়েছে`);
+  }
+  function checkout(){
+    if(cart===0){ showToast("কার্ট খালি — আগে প্রোডাক্ট যোগ করুন"); return; }
+    showToast("✅ অর্ডার কনফার্ম! (Demo) — বাস্তবে এখানেই WooCommerce webhook কাস্টমারকে SMS পাঠাত।");
+    cart=0; document.getElementById('cartCount').textContent = cart;
+  }
+
+  // ---------- admin: customers ----------
+  const customers = [
+    {name:"রাকিব হাসান", phone:"+8801711000111", status:"paid"},
+    {name:"সুমাইয়া আক্তার", phone:"+8801911000222", status:"pending"},
+    {name:"তানভীর আহমেদ", phone:"+8801611000333", status:"paid"},
+    {name:"নাজমুল ইসলাম", phone:"+8801511000444", status:"pending"},
+    {name:"ফারজানা ইয়াসমিন", phone:"+8801811000555", status:"paid"},
+  ];
+  const custListEl = document.getElementById('custList');
+  let currentFilter = 'all';
+
+  function renderCustomers(){
+    custListEl.innerHTML='';
+    customers.filter(c=> currentFilter==='all' || c.status===currentFilter).forEach((c,idx)=>{
+      const row = document.createElement('div');
+      row.className='cust-row';
+      row.innerHTML = `
+        <input type="checkbox" class="custCheck" data-phone="${c.phone}" onchange="updateSelCount()">
+        <div style="flex:1">
+          <div>${c.name}</div>
+          <div class="mono" style="font-size:12px;color:#5c6b60">${c.phone}</div>
+        </div>
+        <span class="tag ${c.status}">${c.status==='paid' ? 'Paid' : 'Pending'}</span>`;
+      custListEl.appendChild(row);
+    });
+    updateSelCount();
+  }
+  document.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      currentFilter = chip.dataset.filter;
+      renderCustomers();
+    });
+  });
+  function updateSelCount(){
+    const n = document.querySelectorAll('.custCheck:checked').length;
+    document.getElementById('selCount').textContent = n;
+    document.getElementById('sendBtn').disabled = n===0;
+  }
+  renderCustomers();
+
+  // ---------- SMS gateways (BD focus) ----------
+  const gateways = {
+    bulksmsbd: {
+      label1:"API Key", label2:"Sender ID", label3:"", hide3:true,
+      note:"BulkSMSBD.com একটি সাধারণ GET/POST এন্ডপয়েন্ট দেয় — অনেক সংখ্যক নম্বর একসাথে পাঠাতে 'smsapimany' এন্ডপয়েন্ট ব্যবহার হয়।",
+      buildUrl(key, sid, extra, numbers, msg){
+        return `http://bulksmsbd.net/api/smsapi?api_key=${key||'YOUR_API_KEY'}&type=text&number=${numbers}&senderid=${sid||'YOUR_SENDER_ID'}&message=${encodeURIComponent(msg).slice(0,40)}...`;
+      },
+      code(key, sid){
+        return `<span class="cm">// BulkSMSBD.com — bulk send</span>
+GET http://bulksmsbd.net/api/smsapimany
+    ?api_key=${key||'YOUR_API_KEY'}
+    &senderid=${sid||'YOUR_SENDER_ID'}
+    &messages=[{"to":"8801XXXXXXXXX","message":"..."}]
+
+<span class="cm">// Balance</span>
+GET http://bulksmsbd.net/api/getBalanceApi?api_key=${key||'YOUR_API_KEY'}`;
+      }
+    },
+    alpha: {
+      label1:"API Key", label2:"Sender ID (optional)", label3:"Content ID (bulk campaigns)", hide3:false,
+      note:"Alpha SMS (sms.net.bd) schedule প্যারামিটার সাপোর্ট করে — চাইলে ভবিষ্যতের তারিখ-সময় দিয়ে SMS শিডিউল করা যায়।",
+      buildUrl(key, sid, extra, numbers, msg){
+        return `https://api.sms.net.bd/sendsms?api_key=${key||'YOUR_API_KEY'}&msg=${encodeURIComponent(msg).slice(0,30)}...&to=${numbers}`;
+      },
+      code(key, sid, extra){
+        return `<span class="cm">// Alpha SMS (sms.net.bd) — bulk send</span>
+POST https://api.sms.net.bd/sendsms
+  api_key   = ${key||'YOUR_API_KEY'}
+  msg       = "আপনার মেসেজ"
+  to        = "8801XXXXXXXXX,8801YYYYYYYYY"
+  sender_id = "${sid||'YOUR_SENDER_ID'}"
+  content_id= "${extra||'CAMPAIGN_ID'}"   <span class="cm">// bulk campaign হলে দরকার</span>
+  schedule  = "2026-09-01 10:00:00"        <span class="cm">// ঐচ্ছিক</span>
+
+<span class="cm">// Balance</span>
+GET https://api.sms.net.bd/user/balance/?api_key=${key||'YOUR_API_KEY'}`;
+      }
+    },
+    ssl: {
+      label1:"API Token", label2:"English SID", label3:"Bangla SID", hide3:false,
+      note:"SSL Wireless বাংলা ও ইংরেজির জন্য আলাদা SID ব্যবহার করে; ইউনিকোড (বাংলা) মেসেজ পাঠাতে Bangla SID প্রয়োজন হয়।",
+      buildUrl(key, sid, extra, numbers, msg){
+        return `https://smsplus.sslwireless.com/api/v3/send-sms?api_token=${key||'YOUR_TOKEN'}&sid=${sid||'YOUR_SID'}&msisdn=${numbers}`;
+      },
+      code(key, sid, extra){
+        return `<span class="cm">// SSL Wireless (SMS Plus) — bulk send</span>
+POST https://smsplus.sslwireless.com/api/v3/send-sms
+  api_token = ${key||'YOUR_API_TOKEN'}
+  sid       = "${sid||'ENGLISH_SID'}"        <span class="cm">// English content</span>
+  bn_sid    = "${extra||'BANGLA_SID'}"       <span class="cm">// Bangla/Unicode content</span>
+  msisdn    = "8801XXXXXXXXX,8801YYYYYYYYY"
+  sms       = "আপনার মেসেজ"`;
+      }
+    },
+    twilio: {
+      label1:"Account SID", label2:"Auth Token", label3:"From Number", hide3:false,
+      note:"Twilio আন্তর্জাতিক — বাংলাদেশি লোকাল নম্বরে পাঠাতে দাম তুলনামূলক বেশি হতে পারে, কিন্তু global reach ভালো।",
+      buildUrl(key, sid, extra, numbers, msg){
+        return `https://api.twilio.com/2010-04-01/Accounts/${key||'AC_SID'}/Messages.json`;
+      },
+      code(key, sid, extra){
+        return `<span class="cm">// Twilio — per-recipient loop</span>
+POST https://api.twilio.com/2010-04-01/Accounts/${key||'ACCOUNT_SID'}/Messages.json
+  Authorization: Basic base64(SID:${sid||'AUTH_TOKEN'})
+  Body = "আপনার মেসেজ"
+  From = "${extra||'+1XXXXXXXXXX'}"
+  To   = "+8801XXXXXXXXX"`;
+      }
+    }
+  };
+
+  function currentGateway(){ return gateways[document.getElementById('gwSelect').value]; }
+
+  function onGatewayChange(){
+    const gw = currentGateway();
+    document.getElementById('lbl1').textContent = gw.label1;
+    document.getElementById('lbl2').textContent = gw.label2;
+    document.getElementById('lbl3').textContent = gw.label3 || 'অতিরিক্ত তথ্য';
+    document.getElementById('field3Wrap').style.display = gw.hide3 ? 'none' : 'block';
+    const noteEl = document.getElementById('gwNote');
+    noteEl.textContent = gw.note;
+    noteEl.classList.add('show');
+    updateReqPreview();
+  }
+
+  function updateReqPreview(){
+    const gw = currentGateway();
+    const key = document.getElementById('gwField1').value;
+    const sid = document.getElementById('gwField2').value;
+    const extra = document.getElementById('gwField3').value;
+    document.getElementById('reqPreview').innerHTML = gw.code(key, sid, extra);
+  }
+  ['gwField1','gwField2','gwField3'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', updateReqPreview);
+  });
+  onGatewayChange();
+
+  function checkBalance(){
+    const fake = (Math.random()*4000+500).toFixed(2);
+    document.getElementById('gwNote').textContent = `💰 Simulated balance: ৳ ${fake} (আসল ব্যালেন্স দেখতে হলে গেটওয়ের Balance API real credential দিয়ে কল করতে হবে)`;
+    document.getElementById('gwNote').classList.add('show');
+  }
+  function checkReport(){
+    document.getElementById('gwNote').textContent = `📋 Simulated report: শেষ ব্যাচে পাঠানো হয়েছিল — Delivered: 92%, Pending: 5%, Failed: 3% (আসল রিপোর্ট গেটওয়ের report/status এন্ডপয়েন্ট থেকে আসে)`;
+    document.getElementById('gwNote').classList.add('show');
+  }
+
+  // ---------- Quick message templates ----------
+  const templates = {
+    order_confirm: "প্রিয় {{customer_name}}, আপনার অর্ডার #{{order_id}} সফলভাবে গ্রহণ করা হয়েছে। মোট: ৳{{amount}}। ধন্যবাদ — {{shop_name}}",
+    payment_reminder: "প্রিয় {{customer_name}}, আপনার অর্ডার #{{order_id}} এর ৳{{amount}} পেমেন্ট এখনো বাকি আছে। অনুগ্রহ করে আজই সম্পন্ন করুন। — {{shop_name}}",
+    shipping_update: "প্রিয় {{customer_name}}, আপনার অর্ডার #{{order_id}} পাঠানো হয়েছে। ট্র্যাকিং নম্বর: {{tracking_no}}। — {{shop_name}}",
+    promo_offer: "🎉 {{shop_name}}-এ বিশেষ অফার! কুপন কোড {{coupon_code}} ব্যবহার করে আজই ছাড় নিন — {{customer_name}}, শুধু আপনার জন্য!",
+    back_in_stock: "প্রিয় {{customer_name}}, আপনার পছন্দের প্রোডাক্টটি আবার স্টকে এসেছে! আজই অর্ডার করুন — {{shop_name}}",
+    abandoned_cart: "প্রিয় {{customer_name}}, আপনার কার্টে থাকা প্রোডাক্টগুলো এখনো অপেক্ষা করছে। কুপন {{coupon_code}} দিয়ে এখনই অর্ডার সম্পন্ন করুন — {{shop_name}}"
+  };
+  function loadTemplate(){
+    const key = document.getElementById('quickTemplate').value;
+    if(!key) return;
+    smsText.value = templates[key];
+    updateCounter();
+  }
+  function insertTag(tag){
+    const start = smsText.selectionStart, end = smsText.selectionEnd;
+    smsText.value = smsText.value.slice(0,start) + tag + smsText.value.slice(end);
+    smsText.focus();
+    smsText.selectionStart = smsText.selectionEnd = start + tag.length;
+    updateCounter();
+  }
+
+  // ---------- WP plugin connect (simulated) ----------
+  function connectPlugin(){
+    const url = document.getElementById('wpSiteUrl').value.trim();
+    if(!url){ showToast("আগে আপনার WooCommerce সাইট URL দিন"); return; }
+    document.getElementById('wpDot').classList.add('on');
+    document.getElementById('wpStatusText').textContent = `✅ Connected — SwiftNotify plugin active on ${url}`;
+    document.getElementById('hookList').style.display = 'grid';
+    document.getElementById('webhookSecret').textContent = 'whsec_' + Math.random().toString(36).slice(2,14);
+    showToast("🔌 প্লাগইন কানেক্ট হয়েছে (simulated) — বাস্তবে এটা WooCommerce REST API keys verify করে করা হয়");
+  }
+
+  // ---------- SMS composer: char / part counter ----------
+  const smsText = document.getElementById('smsText');
+  function isUnicode(str){ return /[^\x00-\x7F]/.test(str); }
+  function updateCounter(){
+    const val = smsText.value;
+    const unicode = isUnicode(val);
+    const limit = unicode ? 70 : 160;
+    const parts = Math.max(1, Math.ceil(val.length / limit));
+    document.getElementById('charCount').textContent = `${val.length} characters (${unicode? 'Unicode/Bangla' : 'GSM'})`;
+    document.getElementById('smsCount').textContent = `${parts} SMS part(s) × selected customers`;
+  }
+  smsText.addEventListener('input', updateCounter);
+  updateCounter();
+
+  // ---------- send bulk sms (simulated, batched, gateway-aware) ----------
+  async function sendBulkSms(){
+    const checked = [...document.querySelectorAll('.custCheck:checked')].map(c=>c.dataset.phone);
+    const n = checked.length;
+    if(n===0) return;
+
+    const scheduleVal = document.getElementById('scheduleAt').value;
+    if(scheduleVal){
+      showToast(`🕒 SMS শিডিউল করা হলো: ${new Date(scheduleVal).toLocaleString('bn-BD')} — ${n} জন গ্রাহকের জন্য`);
+      return;
+    }
+
+    const batchSize = Math.max(1, parseInt(document.getElementById('batchSize').value)||50);
+    const batches = [];
+    for(let i=0;i<checked.length;i+=batchSize) batches.push(checked.slice(i,i+batchSize));
+
+    const btn = document.getElementById('sendBtn');
+    const wrap = document.getElementById('progressWrap');
+    const fill = document.getElementById('progressFill');
+    const txt = document.getElementById('progressText');
+    const pct = document.getElementById('progressPct');
+
+    btn.disabled = true; wrap.style.display='block';
+
+    for(let i=0;i<batches.length;i++){
+      txt.textContent = `ব্যাচ ${i+1}/${batches.length} পাঠানো হচ্ছে (${batches[i].length} জন)…`;
+      // বাস্তবে এখানে fetch(gatewayUrl, {...}) কল হতো — উপরের "Live preview" কোড ব্লক অনুযায়ী
+      await new Promise(r=>setTimeout(r, 500));
+      const p = Math.round(((i+1)/batches.length)*100);
+      fill.style.width = p+'%'; pct.textContent = p+'%';
+    }
+
+    showToast(`✅ ${n} জন গ্রাহকের কাছে ${batches.length}টি ব্যাচে SMS পাঠানো হয়েছে (simulated) — গেটওয়ে: ${document.getElementById('gwSelect').selectedOptions[0].textContent}`);
+    btn.disabled = false;
+    setTimeout(()=>{ wrap.style.display='none'; fill.style.width='0%'; pct.textContent='0%'; }, 1500);
+  }
+
+  // ---------- toast ----------
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+  }
+</script>
+</body>
+</html>
